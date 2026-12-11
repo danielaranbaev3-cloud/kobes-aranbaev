@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kobes by Daniel Aranbaev</title>
+<meta name="description" content="Search every Kobe basketball shoe model and its colorways, then try on a color-matched preview live with your phone camera.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1b0b2e;--panel:#26123f;--line:#3d2463;--ink:#f6f1ff;--dim:#c3b4dc;--gold:#fdb927;--red:#ff4d4d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Oswald,Impact,sans-serif;line-height:1.05;margin:0}
+button,input,select{font:inherit;font-size:16px}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--gold);color:#1b0b2e}
+.hwrap{max-width:1240px;margin:auto;padding:28px 16px 24px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+header h1{font-size:clamp(40px,7vw,68px);text-transform:uppercase}
+header p{margin:10px 0 0;font-size:17px;max-width:34em}
+.hero-shoe{width:100%;height:auto;filter:drop-shadow(0 14px 0 rgba(27,11,46,.25))}
+.by{font-weight:600;margin-top:14px;font-size:14px}
+@media(max-width:700px){.hwrap{grid-template-columns:1fr}.hero-shoe{max-width:340px;justify-self:center}}
+</style>
+<header>
+  <div class="hwrap">
+    <div>
+      <h1>Every Kobe.<br>On your feet.</h1>
+      <p>Search any Kobe model or colorway, tap <b>Try on</b>, and point your camera at your feet — or at a mirror to see the whole outfit. The shoes show up live. No photo button.</p>
+      <div class="by">Created by Daniel Aranbaev · kobes.aranbaev.me</div>
+    </div>
+    <svg class="hero-shoe" id="heroShoe" viewBox="0 0 200 100" aria-hidden="true"></svg>
+  </div>
+</header>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bwrap{max-width:1240px;margin:auto;padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#q{flex:1 1 260px;min-height:48px;padding:10px 16px;border-radius:999px;border:2px solid var(--line);background:var(--panel);color:var(--ink)}
+#q:focus{border-color:var(--gold);outline:none}
+#model{min-height:48px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--panel);color:var(--ink)}
+#count{color:var(--dim);font-size:14px}
+</style>
+<div class="bar">
+  <div class="bwrap">
+    <input id="q" type="search" placeholder="Search: Grinch, Bruce Lee, Kobe 6, Mambacita…" aria-label="Search Kobes" autocomplete="off">
+    <select id="model" aria-label="Filter by model"><option value="">All models</option></select>
+    <span id="count"></span>
+  </div>
+</div>
+
+<style>
+main{max-width:1240px;margin:auto;padding:20px 16px 40px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.card svg{width:100%;height:auto;background:#ffffff0d;border-radius:10px}
+.card h3{font-size:22px}
+.meta{color:var(--dim);font-size:14px}
+.tag{display:inline-block;font-size:12px;font-weight:600;color:#1b0b2e;background:var(--gold);border-radius:6px;padding:1px 7px;margin-left:6px}
+.acts{display:flex;gap:8px;margin-top:auto;padding-top:6px}
+.try{flex:1;min-height:44px;border:0;border-radius:999px;background:var(--gold);color:#1b0b2e;font-weight:700}
+.real{min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border-radius:999px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:14px}
+.empty{color:var(--dim);padding:40px 0;text-align:center}
+.note{color:var(--dim);font-size:13px;margin-top:28px;max-width:70ch}
+</style>
+<main>
+  <div class="grid" id="grid"></div>
+  <p class="note">Each card shows a color-matched sneaker preview, not Nike's official artwork — tap "Real photos" to see the actual shoe. Colors are approximate. Catalog covers every Kobe signature model and more than 300 colorways, original releases and Protros, through Dec 2026. Kids sizes and most player-exclusive pairs are left out.</p>
+</main>
+
+<style>
+#tryon{position:fixed;inset:0;background:#000;z-index:20;display:none}
+#tryon.on{display:block}
+#vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#cv{position:absolute;inset:0;width:100%;height:100%}
+.mirror #vid,.mirror #cv{transform:scaleX(-1)}
+.ttop{position:absolute;top:0;left:0;right:0;padding:max(12px,env(safe-area-inset-top)) 12px 12px;display:flex;gap:8px;align-items:center;background:linear-gradient(#000b,#0000)}
+.ttop h2{flex:1;font-size:20px}
+.tb{min-height:44px;min-width:44px;padding:0 14px;border-radius:999px;border:0;background:#ffffffe6;color:#1b0b2e;font-weight:700}
+#hint{position:absolute;left:12px;right:12px;bottom:max(16px,env(safe-area-inset-bottom));text-align:center;background:#000a;border-radius:12px;padding:10px 12px;font-size:15px}
+#strip{position:absolute;left:0;right:0;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 58px);display:flex;gap:8px;overflow-x:auto;padding:0 12px;scroll-snap-type:x mandatory}
+#strip button{flex:none;scroll-snap-align:start;border:2px solid transparent;border-radius:12px;background:#000a;padding:4px;width:84px}
+#strip button.sel{border-color:var(--gold)}
+#sizer{position:absolute;right:12px;top:calc(max(12px,env(safe-area-inset-top)) + 60px);display:flex;flex-direction:column;gap:8px}
+#sizer button{width:44px;height:44px;border-radius:50%;border:0;background:#ffffffe6;color:#1b0b2e;font-size:22px;font-weight:700}
+#strip svg{width:100%;height:auto;display:block}
+</style>
+<div id="tryon" role="dialog" aria-modal="true" aria-label="Try on">
+  <video id="vid" playsinline muted></video>
+  <canvas id="cv"></canvas>
+  <div class="ttop">
+    <h2 id="tname"></h2>
+    <button class="tb" id="flip" type="button">Flip camera</button>
+    <button class="tb" id="close" type="button" aria-label="Close">✕</button>
+  </div>
+  <div id="sizer"><button id="big" type="button" aria-label="Bigger shoes">+</button><button id="small" type="button" aria-label="Smaller shoes">−</button></div>
+  <div id="strip"></div>
+  <div id="hint">Loading foot tracker…</div>
+</div>
+
+<script>
+// ===== CATALOG: add new releases at the bottom of KOBES =====
+// [model, colorway, year, upper, accent, sole, flag]
+const MODELS=[
+ ["adidas Crazy 8 / KB8",1997],["adidas KB8 II",1998],["adidas KB8 III",1999],["adidas The Kobe",2000],["adidas The Kobe Two",2001],
+ ["Nike Zoom Huarache 2K4",2004],["Nike Zoom Kobe 1",2005],["Nike Zoom Kobe 2",2006],["Nike Zoom Kobe 3",2007],["Nike Zoom Kobe 4",2008],
+ ["Nike Zoom Kobe 5",2009],["Nike Zoom Kobe 6",2010],["Nike Zoom Kobe 7",2011],["Nike Kobe 8",2012],["Nike Kobe 9",2013],["Nike Kobe 10",2014],
+ ["Nike Kobe 11",2015],["Nike Kobe AD",2016],["Nike Kobe AD NXT",2017],["Nike Kobe AD NXT 360",2018],["Nike Kobe AD NXT FF",2019],
+ ["Nike Kobe Mamba Fury",2020],["Nike Kobe Air Force 1 Low Protro",2026]];
+const BASE=[
+ ["adidas Crazy 8 / KB8","Lakers Home",1997,"#ffffff","#552583","#fdb927"],
+ ["adidas Crazy 8 / KB8","Black/White",1997,"#111111","#ffffff","#ffffff"],
+ ["adidas Crazy 8 / KB8","Lakers Purple",1998,"#552583","#fdb927","#ffffff"],
+ ["adidas KB8 II","Black",1998,"#151515","#9a9a9a","#202020"],
+ ["adidas KB8 II","White",1998,"#f2f2f2","#552583","#dddddd"],
+ ["adidas KB8 II","Purple",1998,"#5b2a8a","#ffffff","#e8e8e8"],
+ ["adidas KB8 III","Lakers",1999,"#ffffff","#552583","#fdb927"],
+ ["adidas KB8 III","Black/Silver",1999,"#1a1a1a","#b8b8b8","#e9e9e9"],
+ ["adidas The Kobe","Lakers",2000,"#f4f4f4","#552583","#fdb927"],
+ ["adidas The Kobe","Black/Silver",2000,"#121212","#c0c0c0","#2a2a2a"],
+ ["adidas The Kobe Two","Silver",2001,"#c9ccd1","#2b2b2b","#e6e6e6"],
+ ["adidas The Kobe Two","Black",2001,"#141414","#8d8d8d","#1f1f1f"],
+ ["Nike Zoom Huarache 2K4","Lakers Home",2004,"#ffffff","#552583","#fdb927"],
+ ["Nike Zoom Huarache 2K4","Black/Gold",2004,"#1a1a1a","#fdb927","#ffffff"],
+ ["Nike Zoom Kobe 1","81 Point Game",2006,"#ffffff","#111111","#552583"],
+ ["Nike Zoom Kobe 1","Lakers Gold",2005,"#fdb927","#552583","#ffffff"],
+ ["Nike Zoom Kobe 1","Final Seconds",2018,"#ffffff","#d01f2f","#111111","Protro"],
+ ["Nike Zoom Kobe 1","Close Out",2018,"#111111","#fdb927","#552583","Protro"],
+ ["Nike Zoom Kobe 1","Undefeated Yellow Camo",2019,"#e6c229","#4c5a2a","#ffffff","Protro"],
+ ["Nike Zoom Kobe 1","81 Points (2026)",2026,"#ffffff","#111111","#552583","Protro"],
+ ["Nike Zoom Kobe 1","Work Blue",2026,"#1f3f9e","#c9a34a","#f7f5ee","Protro"],
+ ["Nike Zoom Kobe 2","Lakers Home",2006,"#ffffff","#552583","#fdb927"],
+ ["Nike Zoom Kobe 2","Lakers Away",2006,"#552583","#fdb927","#ffffff"],
+ ["Nike Zoom Kobe 2","Black Mamba",2006,"#141414","#fdb927","#1e1e1e"],
+ ["Nike Zoom Kobe 3","MVP",2008,"#ffffff","#552583","#fdb927"],
+ ["Nike Zoom Kobe 3","Black/Purple",2007,"#151515","#6b2fa0","#ffffff"],
+ ["Nike Zoom Kobe 3","Orca",2026,"#151515","#9ea2a8","#c0c3c7","Protro"],
+ ["Nike Zoom Kobe 3","Low WNBA All-Star",2026,"#f3ecdc","#ff4fa0","#f3ecdc","Protro"],
+ ["Nike Zoom Kobe 3","Low Atomic Pink",2026,"#ff6fb1","#ffffff","#ffffff","Protro"],
+ ["Nike Zoom Kobe 3","Low Electric Green",2026,"#72e83a","#0f6e3a","#ffffff","Protro"],
+ ["Nike Zoom Kobe 3","Low Pure Platinum",2026,"#dfe2e6","#2c4a78","#ffffff","Protro"],
+ ["Nike Zoom Kobe 3","Low FC Barcelona",2026,"#1c2f80","#a50044","#edbb00","Protro"],
+ ["Nike Zoom Kobe 3","Low Mamba Eterno",2026,"#121212","#fdb927","#552583","Protro"],
+ ["Nike Zoom Kobe 3","Low Black",2026,"#111111","#8c8f94","#1c1c1c","Protro"],
+ ["Nike Zoom Kobe 3","Low Arancia (Jalen Brunson PE)",2026,"#ff7a00","#1f3fbf","#ffffff","NEW"],
+ ["Nike Zoom Kobe 3","Low Dynamic Yellow",2026,"#ffe11a","#5b2a8a","#ffffff","NEW"],
+ ["Nike Zoom Kobe 4","Carpe Diem",2009,"#151515","#d12b2b","#fdb927"],
+ ["Nike Zoom Kobe 4","Gold Medal",2008,"#ffffff","#d4af37","#ffffff"],
+ ["Nike Zoom Kobe 4","Wizenard",2019,"#3a1f5d","#9c7cd6","#ffffff","Protro"],
+ ["Nike Zoom Kobe 4","Undefeated Olive",2019,"#5a6237","#c9a36a","#e9e2cf","Protro"],
+ ["Nike Zoom Kobe 4","Mambacita",2023,"#111111","#e9e9e9","#f2c9d6","Protro"],
+ ["Nike Zoom Kobe 4","Philly",2023,"#ffffff","#2a5bd7","#d12b2b","Protro"],
+ ["Nike Zoom Kobe 4","Lakers",2026,"#552583","#fdb927","#ffffff","Protro"],
+ ["Nike Zoom Kobe 5","Chaos",2009,"#ffffff","#d0202f","#6b2fa0"],
+ ["Nike Zoom Kobe 5","Bruce Lee",2010,"#ffd400","#111111","#d0202f"],
+ ["Nike Zoom Kobe 5","Bruce Lee Alternate",2010,"#ffffff","#ffd400","#d0202f"],
+ ["Nike Zoom Kobe 5","Big Stage",2010,"#ffffff","#1f3fbf","#fdb927"],
+ ["Nike Zoom Kobe 5","5 Rings",2020,"#552583","#fdb927","#ffffff","Protro"],
+ ["Nike Zoom Kobe 5","Undefeated Hall of Fame",2020,"#151515","#d4af37","#111111","Protro"],
+ ["Nike Zoom Kobe 5","Zebra PE",2020,"#ffffff","#111111","#ffffff","Protro"],
+ ["Nike Zoom Kobe 5","PJ Tucker PE",2020,"#151515","#1f5fd0","#111111","Protro"],
+ ["Nike Zoom Kobe 5","Lower Merion Aces",2026,"#7a1f2b","#ffffff","#f0f0f0","Protro"],
+ ["Nike Zoom Kobe 5","Eagles",2027,"#0b5a3b","#c0c0c0","#ffffff","Protro"],
+ ["Nike Zoom Kobe 6","Grinch",2010,"#7fd321","#d0202f","#7fd321"],
+ ["Nike Zoom Kobe 6","Grinch (Protro)",2020,"#7fd321","#d0202f","#7fd321","Protro"],
+ ["Nike Zoom Kobe 6","Reverse Grinch",2023,"#d0202f","#7fd321","#d0202f","Protro"],
+ ["Nike Zoom Kobe 6","Del Sol",2011,"#ffffff","#ffc61a","#ff7a1a"],
+ ["Nike Zoom Kobe 6","All-Star",2011,"#d0202f","#1f3fbf","#ffffff"],
+ ["Nike Zoom Kobe 6","Fade to Black",2016,"#111111","#2a2a2a","#111111"],
+ ["Nike Zoom Kobe 6","Mambacita Sweet 16",2022,"#151515","#ffffff","#7fb8ff","Protro"],
+ ["Nike Zoom Kobe 6","Challenge Red",2021,"#d0202f","#111111","#ffffff","Protro"],
+ ["Nike Zoom Kobe 6","Italian Camo",2024,"#3e7a3a","#d0202f","#ffffff","Protro"],
+ ["Nike Zoom Kobe 6","All-Star 3D Hollywood",2026,"#4a4d52","#2ab4e8","#e0293b","Protro"],
+ ["Nike Zoom Kobe 6","Coals",2026,"#121212","#7a2fb8","#57d63a","NEW"],
+ ["Nike Zoom Kobe 7","Year of the Dragon",2012,"#c8102e","#111111","#fdb927"],
+ ["Nike Zoom Kobe 7","Cheetah",2011,"#ffd23d","#2b2b2b","#ffffff"],
+ ["Nike Zoom Kobe 7","Del Sol",2012,"#ffffff","#ffc61a","#ff7a1a"],
+ ["Nike Zoom Kobe 7","Galaxy",2012,"#1d2a5b","#ff6b2b","#3fd0ff"],
+ ["Nike Zoom Kobe 7","Christmas",2011,"#ffffff","#c8102e","#2e7d32"],
+ ["Nike Kobe 8","Easter",2013,"#ff9ec8","#5ec8ff","#ffffff"],
+ ["Nike Kobe 8","Sulphur",2013,"#e8f23a","#111111","#e8f23a"],
+ ["Nike Kobe 8","Milk Snake",2013,"#ffffff","#d0202f","#111111"],
+ ["Nike Kobe 8","BHM",2013,"#2b2b2b","#e0b84a","#3b6e3a"],
+ ["Nike Kobe 8","Christmas",2012,"#1f2a24","#c8102e","#f0c040"],
+ ["Nike Kobe 8","Halo",2023,"#ffffff","#f2f2f2","#ffffff","Protro"],
+ ["Nike Kobe 8","Venice Beach",2023,"#ffcf3a","#3fb6ff","#ff6b9e","Protro"],
+ ["Nike Kobe 8","Mambacita",2023,"#f7c6d6","#ffffff","#f7c6d6","Protro"],
+ ["Nike Kobe 8","Radiant Emerald",2024,"#16a36b","#0d3d2b","#ffffff","Protro"],
+ ["Nike Kobe 8","Court Purple",2024,"#552583","#fdb927","#ffffff","Protro"],
+ ["Nike Kobe 8","Mambacurial",2026,"#6a2fb5","#ffd23d","#ffffff","Protro"],
+ ["Nike Kobe 8","Shanghai Fireworks",2026,"#ff6a13","#ff2a1a","#ffb000","Protro"],
+ ["Nike Kobe 9","Elite Christmas",2013,"#111111","#2e7d32","#c8102e"],
+ ["Nike Kobe 9","Elite Masterpiece",2013,"#3a3a8a","#ff8a00","#ffffff"],
+ ["Nike Kobe 9","Elite Beethoven",2014,"#ffffff","#111111","#ffffff"],
+ ["Nike Kobe 9","EM Low WNBA",2026,"#ffc7a6","#ff6a1a","#ffffff","Protro"],
+ ["Nike Kobe 9","EM Low Philippines",2026,"#c8102e","#1f3fbf","#ffd23d","Protro"],
+ ["Nike Kobe 9","EM Low Laser Crimson/Obsidian",2026,"#ff3b3b","#1b2140","#ffffff","Protro"],
+ ["Nike Kobe 9","Elite Low EYBL PE",2026,"#0f9b8e","#111111","#ffffff","Protro"],
+ ["Nike Kobe 10","Elite What The",2015,"#8a5cff","#ff4d4d","#3fd0ff"],
+ ["Nike Kobe 10","Blackout",2014,"#111111","#2a2a2a","#111111"],
+ ["Nike Kobe 10","Elite Low Halo",2026,"#ffffff","#e8e8e8","#ffffff","Protro"],
+ ["Nike Kobe 10","5AM Flight",2026,"#1b2a5b","#ff8a3d","#ffffff","Protro"],
+ ["Nike Kobe 11","Fade to Black",2016,"#111111","#2a2a2a","#151515"],
+ ["Nike Kobe 11","Elite Low Bruce Lee",2016,"#ffd400","#111111","#d0202f"],
+ ["Nike Kobe 11","EM Protro",2026,"#ffffff","#552583","#fdb927","Protro"],
+ ["Nike Kobe AD","Sail",2016,"#f3ecdc","#2b2b2b","#f3ecdc"],
+ ["Nike Kobe AD","Oregon",2017,"#0b5a3b","#ffd23d","#ffffff"],
+ ["Nike Kobe AD","Purple Stardust",2026,"#9b6fd6","#111111","#ffffff","Protro"],
+ ["Nike Kobe AD","Coals",2026,"#121212","#7a2fb8","#57d63a","Protro"],
+ ["Nike Kobe AD NXT","Multicolor",2017,"#ff5aa0","#3fd0ff","#ffd23d"],
+ ["Nike Kobe AD NXT 360","Black/White",2018,"#151515","#ffffff","#ffffff"],
+ ["Nike Kobe AD NXT FF","Chaos",2019,"#ffffff","#d0202f","#6b2fa0"],
+ ["Nike Kobe AD NXT FF","Off Noir",2019,"#2a2a2a","#ff5a1f","#111111"],
+ ["Nike Kobe Mamba Fury","Lakers",2020,"#552583","#fdb927","#ffffff"],
+ ["Nike Kobe Mamba Fury","Black/White",2020,"#151515","#ffffff","#151515"],
+ ["Nike Kobe Air Force 1 Low Protro","Armory Blue",2026,"#ffffff","#3b5b8a","#ffffff","Protro"],
+ ["Nike Kobe Air Force 1 Low Protro","Coals",2026,"#121212","#7a2fb8","#57d63a","NEW"]
+];
+// ===== EASY ADD: one line per shoe =====  model | colorway | official Nike colors | year | tag
+// model: 1-11, AD, NXT, 360, FF, AF1. Colors are turned into shoe colors automatically.
+const RAW=`
+1|Black Maize|Black/Varsity Maize/Black|2006
+1|MPLS|Varsity Purple/University Gold/White|2006
+1|Olympic|White/Midnight Navy/Varsity Red|2006
+1|Black Mamba|Black/Black/Varsity Purple|2006
+1|All-Star|White/Varsity Red/Midnight Navy|2006
+1|White Shark|White/Cool Grey/White|2007
+1|Prelude|Black/Volt/Black|2013
+1|Fade to Black|White/White/Black|2016
+1|Black Out|Black/Black/Black|2018|Protro
+1|MPLS (Protro)|Varsity Purple/University Gold/White|2018|Protro
+1|All-Star (Protro)|White/Varsity Red/Midnight Navy|2018|Protro
+1|Mamba Day|Black/Varsity Purple/University Gold|2018|Protro
+1|Noise Cancelling|White/White/White|2019|Protro
+3|All-Star (2008)|White/Varsity Red/Midnight Navy|2008
+3|Orca (2008)|Black/White/Black|2008
+3|SL White Black|White/Black/White|2008
+3|Prelude|Black/Volt/Black|2013
+3|Halo|White/White/White|2025|Protro
+3|Orca|Black/Anthracite/Varsity Maize|2026|Protro
+3|Low Orca|Black/Metallic Cool Grey/Black|2026|Protro
+3|Low Grinch|Electric Green/Stadium Green/Electric Green|2026|Protro
+3|Doll|Doll/White/Pink Foam|2026|Protro
+3|Low Mambacita|White/Black/Metallic Gold|2026|Protro
+3|Low Mamba Eterno|Safety Orange/Sundial/Picante Red|2026|Protro
+3|Low FC Barcelona|Black/Electro Purple/Metallic Gold|2026|Protro
+3|Low Pure Platinum|Pure Platinum/Armory Blue/Pure Platinum|2026|Protro
+3|Low Atomic Pink|Atomic Pink/Bright Crimson/Atomic Pink|2026|Protro
+3|Low WNBA All-Star|Sail/Hot Punch/Sail|2026|Protro
+3|Low Arancia (Jalen Brunson PE)|Total Orange/Blue Void/White|2026|NEW
+4|Inline|White/Varsity Purple/University Gold|2008
+4|Lakers Away|Varsity Purple/University Gold/White|2009
+4|POP Finals MVP|White/Metallic Gold/Black|2009
+4|Del Sol|White/Black/Del Sol|2009
+4|Fade to Black|Wolf Grey/Cool Grey/Wolf Grey|2016
+4|Snakeskin|Black/Aurora Green/University Gold|2019|Protro
+4|Undefeated Black Mamba|Black/White/Black|2019|Protro
+4|Undefeated Hyper Jade|Hyper Teal/Mango/White|2019|Protro
+4|Undefeated Fir|Fir/Black/White|2019|Protro
+4|Undefeated Court Purple|Court Purple/University Gold/White|2019|Protro
+4|Undefeated Team Orange|Team Orange/Court Purple/White|2019|Protro
+4|Carpe Diem (Protro)|Black/Varsity Purple/Canyon Gold|2019|Protro
+4|Del Sol (Protro)|White/Black/Del Sol|2019|Protro
+4|Draft Day (Protro)|White/Varsity Purple/Orion Blue|2019|Protro
+4|Gift of Mamba|Black/Metallic Gold/Black|2023|Protro
+4|Gold Medal (Protro)|White/Dark Obsidian/Varsity Red|2024|Protro
+4|Girl Dad|Bicoastal/Black/Metallic Silver|2024|Protro
+4|Philly|Varsity Royal/White/University Red|2024|Protro
+4|Draft Pack|Multi-Color|2026|Protro
+5|Rings|Midwest Gold/Concord/Midwest Gold|2010
+5|China|Comet Red/White/Del Sol|2010
+5|Big Stage Away|Black/Metallic Gold/White|2010
+5|Big Stage Home|White/Metallic Gold/White|2010
+5|Draft Day|White/Varsity Purple/Orion Blue|2010
+5|Del Sol|Black/Del Sol/Black|2010
+5|Playoff Carpe Diem|Black/Chrome/Del Sol|2010
+5|USC|Varsity Crimson/University Gold/Varsity Crimson|2010
+5|Rice Away|Varsity Maize/Deep Forest/White|2010
+5|Inline|White/Black/Varsity Purple|2010
+5|All-Star|Daring Red/Black/Daring Red|2010
+5|Bruce Lee|Del Sol/Black/Varsity Red|2010
+5|Prelude|University Gold/Metallic Gold/Gamma Blue|2014
+5|Fade to Black|Tumbled Grey/Cool Grey/Tumbled Grey|2016
+5|2K Chaos Alternate|Black/Cyber/Dark Grey|2019|Protro
+5|DeMar DeRozan PE|Wolf Grey/White/Black|2020|Protro
+5|EYBL|Forest Green/Metallic Red Bronze/Speed Yellow|2020|Protro
+5|Undefeated Dirty Dozen|Black/Metallic Gold/University Red|2020|Protro
+5|Undefeated Unlucky 13|White/Metallic Gold/Teal|2020|Protro
+5|5x Champ|Court Purple/University Gold/Black|2020|Protro
+5|Big Stage|White/Metallic Gold/Black|2020|Protro
+5|Chaos (Protro)|White/Cyber/Purple|2020|Protro
+5|Bruce Lee Alternate|White/Black/University Red|2020|Protro
+5|Bruce Lee (Protro)|Del Sol/Metallic Silver/Comet Red|2020|Protro
+5|5 Rings|Concord/Midwest Gold/Concord|2020|Protro
+5|X-Ray|Deep Royal Blue/Baltic Blue/Glacier Blue|2024|Protro
+5|Year of the Mamba Red|University Red/Black/Metallic Gold|2025|Protro
+5|Year of the Mamba Eggplant|Eggplant/Black/Metallic Gold|2025|Protro
+5|Hyper Royal (Dodgers)|Hyper Royal/White/Wolf Grey|2026
+5|Indiana Fever|Midnight Navy/Bright Crimson/University Gold|2026|Protro
+5|Caitlin Clark Rookie of the Year|Metallic Silver/University Red/White|2026|Protro
+5|Caitlin Clark Coconut Milk|Coconut Milk/Midnight Spruce/University Red|2026|Protro
+5|NY vs. NY|Menta/Orange Horizon/Blue Glow|2026|Protro
+6|Grinch|Lime Green/Varsity Red/Black|2010
+6|3D Lakers|White/Club Purple/Del Sol|2011
+6|Lower Merion Aces|Metallic Platinum/Varsity Crimson/Cool Grey|2011
+6|Imperial Purple|Imperial Purple/Del Sol/Imperial Purple|2011
+6|Urban Camo|Concord/Grey/White|2011
+6|Blue Camo|Photo Blue/White/Black|2011
+6|Barcelona Home|Storm Blue/Yellow Ochre/Stream Red|2011
+6|Supreme Chaos|Ink/Volt/Dark Grey|2011
+6|White Del Sol (2011)|White/Black/Del Sol|2011
+6|Helicopter|Dark Grey/Vibrant Yellow/Glass Blue|2011
+6|China|Metallic Pewter/Ink/White|2011
+6|Supreme Rice|Moss Green/Green Apple/Black|2011
+6|Black History Month|Black/Metallic Gold/Black|2011
+6|All-Star 3D Hollywood (2011)|Dark Grey/Chlorine Blue/Daring Red|2011
+6|All-Star East LA|Drenched Blue/Metallic Silver/Sport Red|2011
+6|All-Star Orange County|Orange Peel/Cannon/Black|2011
+6|Concord|White/Black/Neutral Grey|2011
+6|Prelude|Cannon/Volt/Purple Venom|2014
+6|Fade to Black|River Rock/Cool Grey/River Rock|2016
+6|Grinch (Protro)|Green Apple/Volt/Crimson|2020|Protro
+6|Think Pink|Pink Foam/Black/White|2021|Protro
+6|White Del Sol|White/Black/Del Sol|2021|Protro
+6|Italian Camo|Black/Crimson Bog/Khaki|2024|Protro
+6|Jalen Brunson Statue of Liberty|Hyper Turquoise/Metallic Copper/Hyper Turquoise|2025|Protro
+6|Jalen Brunson Sunrise PE|Safety Orange/Hot Punch/Tour Yellow|2025|PE
+6|Jalen Brunson Finals PE|Game Royal/Total Orange/White|2026|PE
+6|Jalen Brunson Super Saiyan PE|Glacier Blue/Total Orange/Hyper Royal|2026|PE
+6|Jalen Brunson Ring Ceremony PE|Metallic Gold/Metallic Gold/Metallic Gold|2026|PE
+6|Light Armory Blue|Light Armory Blue/Baltic Blue/White|2026|Protro
+6|Coals|Black/Purple Venom/Venom Green|2026|NEW
+7|What The Kobe|Multi-Color|2012
+8|Sulfur Electric|Sulfur/Black/Sulfur|2012
+8|SS Christmas|Black/Electric Green/Cool Grey|2013
+8|What The Kobe (2013)|Electric Orange/Volt/Bright Crimson|2013
+8|Green Glow|Green Glow/Laser Orange/Mineral Teal|2013
+8|Pit Viper|Purple Dynasty/Raspberry Red/Wolf Grey|2013
+8|Barcelona|Deep Royal Blue/Tour Yellow/Midnight Navy|2013
+8|Philippines Gym Red|Black/Metallic Silver/Gym Red|2013
+8|Paisley|Deep Royal/Game Royal/Sail|2013
+8|Milk Snake|University Red/Sail/Noble Red|2013
+8|Challenge Red|Challenge Red/Reflective Silver/Team Orange|2013
+8|Mambacurial (2013)|Red Plum/Electric Green/Pink Flash|2013
+8|Mexican Blanket|Bright Citrus/Track Brown/Sail|2013
+8|Venice Beach (2013)|Stadium Grey/Metallic Silver/Tour Yellow|2013
+8|Purple Gradient|Court Purple/Pure Platinum/Blackened Blue|2013
+8|Easter|Fiberglass/Court Purple/Black|2013
+8|Grey Camo Volt|Sport Grey/Volt/Pure Platinum|2013
+8|Year of the Snake Red|University Red/Court Purple/University Red|2013
+8|Supernatural|Dark Atomic Teal/Electric Yellow/Dark Atomic Teal|2013
+8|All-Star Extraterrestrial|Bright Citrus/Sport Turquoise/Total Crimson|2013
+8|Prelude|Multi-Color|2014
+8|Fade to Black|Dark Raisin/Black/Dark Raisin|2016
+8|Lakers Away|Black/University Gold/White|2024|Protro
+8|Lakers Home|White/Court Purple/University Gold|2024|Protro
+8|Wolf Grey|Wolf Grey/White/White|2024|Protro
+8|College Navy|College Navy/White/White|2024|Protro
+8|University Red|University Red/White/White|2024|Protro
+8|Venice Beach|Stadium Grey/Metallic Silver/Tour Yellow|2024|Protro
+8|Court Purple|White/Court Purple/White|2024|Protro
+8|Radiant Emerald|White/Radiant Emerald/White|2024|Protro
+8|What The Kobe|Multi-Color|2025|Protro
+8|Orewood Brown|Light Orewood Brown/Summit White/Red Stardust|2026|Protro
+8|Mambacurial|Red Plum/Pink Flash/Electric Green|2026|Protro
+8|Shanghai Fireworks|Laser Orange/Safety Orange/Cinnabar|2026|Protro
+9|Elite Christmas|Bright Crimson/Black/White|2014
+9|High KRM Red Mamba|Challenge Red/Black/Challenge Red|2014
+9|EM Deep Garnet|Deep Garnet/Hyper Crimson/Cave Purple|2014
+9|Elite Strategy|Sequoia/Rough Green/Hyper Crimson|2014
+9|High EXT Snakeskin|Black/Black/Black|2014
+9|Elite Victory|Black/Volt/Anthracite|2014
+9|Elite Brave Blue|Game Royal/White/Game Royal|2014
+9|EM China|University Red/Metallic Gold/Black|2014
+9|EM Bright Mango|Peach Cream/Bright Mango/Cannon|2014
+9|Elite Beethoven|Wolf Grey/White/Wolf Grey|2014
+9|EM Hyper Cobalt|Hyper Cobalt/White/Photo Blue|2014
+9|Elite Low Moonwalker|Hyper Grape/White/Cave Purple|2014
+9|EM Independence Day|White/Metallic Silver/Hyper Cobalt|2014
+9|Elite Influence|Sport Turquoise/White/Volt|2014
+9|Elite Fundamentals|White/White/White|2014
+9|EM Philippines (2014)|Laser Crimson/Reflective Silver/Obsidian|2014
+9|EM Pop Art|Court Purple/Reflective Silver/Atomic Mango|2014
+9|Elite Hero Pack|Wolf Grey/Court Purple/Turquoise|2014
+9|EM Laser Crimson|Black/White/Laser Crimson|2014
+9|EM Easter|Turbo Green/Metallic Silver/Volt|2014
+9|Elite Low HTM Milan Black|Black/Multi-Color/Black|2014
+9|Elite Low HTM Milan White Gum|White/Black/Gum|2014
+9|EM Bruce Lee|University Gold/Black/Laser Crimson|2014
+9|Elite Details|Dark Base Grey/Black/Midnight Fog|2014
+9|Elite Inspiration|Black/Metallic Gold/Black|2014
+9|Elite NOLA Maestro|Black/Metallic Gold/White|2014
+9|Elite Masterpiece|Black/Metallic Silver/Volt|2014
+9|Year of the Horse|Black/Wolf Grey/Black|2014
+9|Elite Black History Month|Black/White/Black|2015
+9|Elite Christmas (Protro)|Bright Crimson/Black/White|2024|Protro
+9|Elite Low Halo|White/White/White|2024|Protro
+9|Elite Halo|White/White/White|2024|Protro
+9|EM Low University Red|University Red/White/White|2025|Protro
+9|EM Low China|University Red/Metallic Gold/Black|2025|Protro
+9|EM Low Wolf Grey|Wolf Grey/White/White|2025|Protro
+9|EM Low Game Royal|Game Royal/White/White|2025|Protro
+9|EM Low Black Gold|Black/White/University Gold|2025|Protro
+9|EM Low Court Purple|White/White/Court Purple|2025|Protro
+9|Elite What The Kobe|Black/Volt/White|2025|Protro
+9|EM Mambacita|Black/Metallic Gold/Black|2025|Protro
+9|Elite Masterpiece (Protro)|Black/Metallic Silver/Bright Crimson|2025|Protro
+9|EM Think Pink|Pinksicle/White/Pink Foam|2025|Protro
+9|EM Low Philippines|Laser Crimson/Obsidian/Metallic Silver|2026|Protro
+9|Low Hornets|Fierce Purple/White/Blue Lagoon|2026|Protro
+10|Elite Low Christmas|Black/Metallic Gold/Bright Crimson|2015
+10|Elite What The|Multi-Color|2015
+10|Majors|University Red/White/Bright Crimson|2015
+10|Elite American|University Red/White/Obsidian|2015
+10|Liberty|Black/Radiant Emerald/Dark Grey|2015
+10|Mid EXT Liquid Gold|Metallic Gold/Black/Metallic Gold|2015
+10|Elite Draft Pick|Court Purple/White/Vivid Purple|2015
+10|Emerald City|Game Royal/Radiant Emerald/White|2015
+10|Elite HTM Arrowhead|Black/Metallic Silver/Black|2015
+10|Elite HTM Shark Jaw|White/Black/White|2015
+10|Elite Mambacurial|Black/Wolf Grey/Black|2015
+10|Overcome|Emerald Glow/Reflective Silver/Court Purple|2015
+10|Elite Drill Sergeant|Dark Atomic Teal/Mineral Teal/Black|2015
+10|High EXT White Gum|White/Metallic Silver/Gum|2015
+10|Bright Crimson|Black/Bright Crimson/Black|2015
+10|Mid EXT White Gum|White/Gum Light Brown/Gum|2015
+10|Fundamentals|White/Black/Wolf Grey|2015
+10|Elite Elevate|Wolf Grey/White/Light Retro|2015
+10|Easter|Hot Lava/Sunset Glow/Black|2015
+10|Silk|Total Orange/Laser Orange/Tumbled Grey|2015
+10|Vino|Poison Green/Sequoia/Squadron Green|2015
+10|All-Star|Black/Black/Black|2015
+10|5AM Flight (2015)|Blue Lagoon/Black/Vapor Green|2015
+10|Blue Lagoon|Blue Lagoon/Black/Black|2026|Protro
+10|Elite Low Halo|White/White/White|2026|Protro
+11|Elite Low Red Horse|University Red/Black/University Red|2016
+11|Elite Low Pale Horse|Pure Platinum/White/Wolf Grey|2016
+11|Elite Low Oreo|Black/White/Black|2016
+11|Elite Low All-Star Northern Lights|Multi-Color|2016
+11|Elite Fade to Black (Protro)|Black/Black/Black|2026|Protro
+11|EM Mamba Day|Multi-Color|2026|Protro
+AD|Black White|Black/White/Black|2016
+AD|Cool Grey|Cool Grey/White/Black|2016
+AD|Mid City Edition|Black/University Gold/Black|2017
+AD|Mid Black Gum|Black/Black/Gum|2017
+AD|Mid Black|Black/Black/Black|2017
+AD|Mid White|White/Black/White|2017
+AD|Mid Passion|Habanero Red/Black/Habanero Red|2017
+AD|Big Stage|White/Metallic Gold/Gum Light Brown|2017
+AD|Light Bone|Light Bone/White/Pale Grey|2017
+AD|Oregon|Black/Yellow Strike/Black|2017
+AD|Midnight Navy|Midnight Navy/Pure Platinum/Midnight Navy|2017
+AD|University Red|University Red/White/University Red|2017
+AD|Chrome|White/Black/Metallic Silver|2017
+AD|2018 Chaos|Black/University Red/Black|2019
+AD|Exodus Sail Multicolor|Sail/Multi-Color|2019
+AD|Exodus Yellow|Del Sol/Black/Del Sol|2019
+AD|Ruthless Precision|Cool Grey/Black/White|2026|Protro
+AD|Mamba Eterno|Laser Orange/Safety Orange/White|2026|Protro
+AD|Purple Stardust|Purple Stardust/Black/Purple Stardust|2026|Protro
+AD|Coals|Black/Purple Venom/Venom Green|2026|Protro
+NXT|University Red|University Red/Bright Crimson/Black|2017
+NXT|Black White|Black/Metallic Silver/White|2017
+NXT|Snow White|White/Black/White|2017
+NXT|Wolf Grey|Wolf Grey/Dark Grey/Wolf Grey|2017
+360|Multi-Color|Multi-Color|2019
+360|Blue Hero|Vast Grey/Blue Hero/Vast Grey|2019
+FF|Vast Grey|Vast Grey/Thunder Grey/Vast Grey|2019
+FF|Off Noir|Off Noir/Clear/Off Noir|2019
+AF1|Lakers Home|White/Varsity Purple/Varsity Maize|2026
+1|Final Seconds|White/Varsity Red/Black|2018|Protro
+3|Low CHBL|White/Varsity Royal/University Red|2026|PE
+3|Low Crenshaw|Black/Total Orange/University Gold|2026|PE
+4|CHBL|White/Varsity Royal/University Red|2026|PE
+5|EYBL Academy PE|Wolf Grey/Black/Volt|2026|PE
+5|Kay Yow|Pink Foam/White/Pink Foam|2026|Protro
+6|Kay Yow Think Pink|Pink Foam/Black/White|2026|Protro
+8|EYBL|Forest Green/Metallic Red Bronze/Speed Yellow|2026|Protro
+8|Team Bank Gorge Green|Gorge Green/White/Gorge Green|2026|Protro
+8|Team Bank Team Orange|Team Orange/White/Team Orange|2026|Protro
+9|Elite Low Red White|University Red/White/University Red|2014
+9|EM Low University Blue|University Blue/White/White|2026|Protro
+9|EM Low White Purple|White/Court Purple/White|2026|Protro
+AD|DeMar DeRozan PE|Black/Metallic Silver/White|2017|PE
+AD|2018 Vivid Purple|Vivid Purple/Black/Vivid Purple|2018
+AD|2018 Lakers Away|Court Purple/University Gold/White|2018
+AD|2018 Red Orbit|Red Orbit/Black/Red Orbit|2018
+AD|Exodus Red|University Red/Black/University Red|2019
+AD|Exodus Khaki Desert Army|Khaki/Desert/Khaki|2019
+AD|Exodus Navy Blue|Midnight Navy/White/Midnight Navy|2019
+AD|Exodus Team Red|University Red/White/University Red|2019
+AD|Exodus White Black|White/Black/White|2019
+AD|Exodus Wolf Grey|Wolf Grey/White/Wolf Grey|2019
+AD|Exodus Game Royal|Game Royal/White/Game Royal|2019
+AD|Exodus Orange Blaze|Orange Blaze/Black/Orange Blaze|2019
+AD|Exodus Green Strike|Green Strike/Black/Green Strike|2019
+AD|Mid Port Wine|Port Wine/Black/Port Wine|2017
+AD|Black Silver|Black/Metallic Silver/Black|2018
+AD|Mamba Day|Black/University Gold/Court Purple|2018
+AD|Devin Booker PE|Black/Purple/Orange|2019|PE
+AF1|Armory Blue|White/Armory Blue/White|2026
+AF1|Coals|Black/Purple Venom/Venom Green|2026|NEW
+`;
+const MK={AD:'Nike Kobe AD',NXT:'Nike Kobe AD NXT','360':'Nike Kobe AD NXT 360',FF:'Nike Kobe AD NXT FF',AF1:'Nike Kobe Air Force 1 Low Protro'};
+for(let i=1;i<=11;i++)MK[i]=(i<8?'Nike Zoom Kobe ':'Nike Kobe ')+i;
+const CMAP={black:'#121212',white:'#f7f7f7','summit white':'#f4f1ea',sail:'#efe8d6','coconut milk':'#efe6d2','light bone':'#e8e0cc',clear:'#e9eef0',
+ 'wolf grey':'#b4b8bd','cool grey':'#8c9096','dark grey':'#4a4d52','pure platinum':'#dfe2e6','vast grey':'#dcdcd4','neutral grey':'#9a9a9a',grey:'#9a9a9a',
+ 'metallic silver':'#c3c7cc','metallic gold':'#c9a34a','metallic cool grey':'#9ea2a8','metallic platinum':'#d6d8da','metallic pewter':'#9a9690','metallic copper':'#b8733a',
+ anthracite:'#2e2f33',obsidian:'#1b2140','dark obsidian':'#1b2140','off noir':'#2b2a2a','dark raisin':'#3a2a33','river rock':'#9c9488','tumbled grey':'#8e8a84',
+ 'university gold':'#ffb81c','varsity maize':'#ffc72c','del sol':'#ffc61a','midwest gold':'#d9a520',sulfur:'#e8f23a','tour yellow':'#ffd12e','yellow strike':'#f5e22e','speed yellow':'#ffd400',
+ 'court purple':'#552583','varsity purple':'#4b2884','club purple':'#4b2884','fierce purple':'#6a2fb5','imperial purple':'#4b1f7a',concord:'#3b2a7a','purple venom':'#7a2fb8','purple stardust':'#9b6fd6','hyper grape':'#5b2a8a','electro purple':'#7b3fe4','red plum':'#7a1f4a',eggplant:'#3e1f4a','purple dynasty':'#5a2c86',
+ 'venom green':'#57d63a','electric green':'#72e83a','stadium green':'#0f6e3a','lime green':'#7fd321','green apple':'#8bd332',volt:'#d6f52f','radiant emerald':'#16a36b','emerald glow':'#1fbf7a','poison green':'#59c23a','moss green':'#5a6b3a',sequoia:'#3e4a3a',fir:'#2f4a3a','forest green':'#1f4d2b','deep forest':'#1f3d2b',
+ 'university red':'#c8102e','varsity red':'#c8102e','bright crimson':'#ff3b3b','laser crimson':'#ff3b3b','challenge red':'#d0202f','comet red':'#d22b2b','gym red':'#a51f2b','daring red':'#e0293b','varsity crimson':'#9e1b32','crimson':'#d0202f','noble red':'#7a1f2b','sport red':'#d0202f','habanero red':'#c4342a','picante red':'#c8242b','cinnabar':'#e0412a',
+ 'hyper royal':'#3a6fd8','game royal':'#1f4fbf','deep royal':'#1f3f9e','deep royal blue':'#1f3f9e','varsity royal':'#1f4fbf','midnight navy':'#1b2a4a','college navy':'#1b2a4a','blue void':'#1f2a6b','armory blue':'#3b5b8a','light armory blue':'#8fb3d6','baltic blue':'#2a5aa8','glacier blue':'#bfe3f2','chlorine blue':'#2ab4e8','blue lagoon':'#0f9b8e','hyper cobalt':'#2a4fd0','photo blue':'#3f8fe0','orion blue':'#2a5bb8','blue glow':'#5ec8ff','blue hero':'#2b6cff','storm blue':'#2a4a8a','drenched blue':'#2a6fd0',
+ 'hyper turquoise':'#2ad4c4','sport turquoise':'#1fc4c4','dark atomic teal':'#0f5a5a','mineral teal':'#3f9e9e','hyper teal':'#1fb5a5',teal:'#1f9e9e',menta:'#a8ecd0',
+ 'total orange':'#ff7a00','safety orange':'#ff6a13','laser orange':'#ff7b1a','team orange':'#e8641b','orange peel':'#ff8a1a','orange horizon':'#ff8c3a','atomic mango':'#ffa53a','bright mango':'#ffa53a',mango:'#ffa53a','hot lava':'#ff5a2a',sundial:'#e8b04a',
+ 'atomic pink':'#ff6fb1','hot punch':'#ff4fa0','pink flash':'#ff5aa8','pink foam':'#f7c6d6',pinksicle:'#ff9ec8',doll:'#f2c9d6',
+ khaki:'#b9a77a','crimson bog':'#6a3a2a','light orewood brown':'#e6dccb','gum light brown':'#b98a4a',gum:'#b98a4a','track brown':'#7a4a2a','canyon gold':'#d4a23a',cannon:'#7a7f7a',ink:'#1f1f3a','university blue':'#8ec5ee','gorge green':'#1f4a3a','red orbit':'#e0412a','port wine':'#6a1f33','vivid purple':'#8a3fd6',desert:'#c9a77a','green strike':'#9eef3a','orange blaze':'#ff6a1a',cyber:'#d6f52f',bicoastal:'#3f7f8a',chrome:'#c9ccd1','midnight spruce':'#1f3a33',fiberglass:'#f2c9b0','sunset glow':'#ff9a6a','midnight fog':'#4a4f5a','light retro':'#9fd8d8'};
+const KW=[['gold','#c9a34a'],['maize','#ffc72c'],['yellow','#ffd12e'],['citr','#f0e04a'],['volt','#d6f52f'],['green','#3fb04a'],['emerald','#16a36b'],['teal','#1f9e9e'],['turq','#1fc4c4'],['navy','#1b2a4a'],['royal','#1f4fbf'],['blue','#2a6fd0'],['purple','#5b2a8a'],['grape','#5b2a8a'],['violet','#7a4ad6'],['pink','#ff8ac0'],['red','#c8102e'],['crimson','#d0202f'],['garnet','#7a1f2b'],['orange','#ff7a00'],['mango','#ffa53a'],['peach','#ffc7a6'],['grey','#9a9a9a'],['silver','#c3c7cc'],['platinum','#dfe2e6'],['bone','#e8e0cc'],['brown','#7a4a2a'],['black','#121212'],['white','#f7f7f7']];
+const hex=n=>{n=n.toLowerCase().trim();if(CMAP[n])return CMAP[n];for(const[k,v]of KW)if(n.includes(k))return v;return '#888888'};
+const KOBES=(()=>{const map=new Map();const key=k=>k[0]+'|'+k[1].toLowerCase();
+ for(const k of BASE)map.set(key(k),k);
+ for(const line of RAW.trim().split('\n')){const[m,nm,cols,yr,flag]=line.split('|');let u,a,s;
+  const p=cols.split('/');
+  if(/multi/i.test(cols)){const b=p.find(c=>!/multi/i.test(c));u=b?hex(b):'#ff4fa0';a='#3fd0ff';s='#ffd23d'}
+  else{const q=p.map(hex);u=q[0];a=q.slice(1).find(c=>c!=u)||q[1]||u;s=q[2]||q[1]||u}
+  const k=[MK[m],nm,+yr,u,a,s];if(flag)k.push(flag);map.set(key(k),k)}
+ const order=Object.fromEntries(MODELS.map((m,i)=>[m[0],i]));
+ return[...map.values()].sort((x,y)=>order[x[0]]-order[y[0]]||x[2]-y[2])})();
+</script>
+
+<script>
+{
+// ---- shoe drawing (side + front) ----
+const SIDE={upper:"M14 78 C10 56 18 36 36 30 L62 25 C74 23 82 33 94 39 C114 48 142 52 168 60 C185 65 193 72 191 79 L14 79 Z",
+ collar:"M36 30 C46 21 63 20 72 27 C62 33 46 35 36 30 Z",
+ band:"M30 66 C70 50 120 56 170 68 L168 74 C120 63 72 59 32 73 Z",
+ sole:"M8 77 L193 77 C196 84 191 91 181 91 L20 91 C11 91 7 86 8 77 Z",
+ heel:"M14 50 C12 60 12 70 14 78 L30 78 C26 68 26 58 30 48 Z",
+ laces:"M70 33 L82 30 M78 38 L90 35 M86 43 L98 40 M94 47 L106 44"};
+const FRONT={upper:"M16 80 C12 50 30 30 50 30 C70 30 88 50 84 80 Z",
+ collar:"M34 34 C42 26 58 26 66 34 C58 38 42 38 34 34 Z",
+ band:"M15 66 C40 57 60 57 85 66 L86 72 C60 64 40 64 14 72 Z",
+ sole:"M9 78 L91 78 C93 87 87 94 79 94 L21 94 C13 94 7 87 9 78 Z",
+ heel:"",laces:"M42 40 L58 40 M41 46 L59 46 M40 52 L60 52"};
+const dk=(h,a=.55)=>{const n=parseInt(h.slice(1),16);const f=x=>Math.round(x*a).toString(16).padStart(2,'0');return '#'+f(n>>16&255)+f(n>>8&255)+f(n&255)};
+const lum=h=>{const n=parseInt(h.slice(1),16);return((n>>16&255)*.3+(n>>8&255)*.59+(n&255)*.11)/255};
+function svgShoe(k){const[, ,,u,a,s]=k;const lc=lum(u)>.6?'#222':'#fff';
+ return `<path d="${SIDE.sole}" fill="${s}" stroke="${dk(s)}" stroke-width="1.5"/><path d="${SIDE.upper}" fill="${u}" stroke="${dk(u)}" stroke-width="1.5"/><path d="${SIDE.heel}" fill="${a}" opacity=".9"/><path d="${SIDE.band}" fill="${a}"/><path d="${SIDE.collar}" fill="${dk(u,.35)}"/><path d="${SIDE.laces}" stroke="${lc}" stroke-width="2.5" stroke-linecap="round" fill="none"/>`}
+const TOP={sole:"M50 4 C78 4 92 40 90 90 C88 140 84 175 70 192 C60 200 40 200 30 192 C16 175 12 140 10 90 C8 40 22 4 50 4 Z",
+ upper:"M50 12 C72 12 84 42 82 90 C80 135 76 168 66 182 C58 190 42 190 34 182 C24 168 20 135 18 90 C16 42 28 12 50 12 Z",
+ band:"M18 104 C40 94 60 94 82 104 L82 116 C60 106 40 106 18 116 Z",
+ collar:"M50 128 C64 128 70 145 68 165 C66 180 58 184 50 184 C42 184 34 180 32 165 C30 145 36 128 50 128 Z",
+ heel:"",laces:"M40 64 L60 64 M39 76 L61 76 M38 88 L62 88 M38 100 L62 100"};
+const P={};for(const v of['SIDE','FRONT','TOP']){const o={SIDE,FRONT,TOP}[v];P[v]={};for(const k in o)if(o[k])P[v][k]=new Path2D(o[k])}
+function drawShoe(ctx,k,view){const[, ,,u,a,s]=k;const p=P[view];
+ ctx.lineWidth=1.5;ctx.fillStyle=s;ctx.strokeStyle=dk(s);ctx.fill(p.sole);ctx.stroke(p.sole);
+ ctx.fillStyle=u;ctx.strokeStyle=dk(u);ctx.fill(p.upper);ctx.stroke(p.upper);
+ if(p.heel){ctx.fillStyle=a;ctx.fill(p.heel)}ctx.fillStyle=a;ctx.fill(p.band);
+ ctx.fillStyle=dk(u,.35);ctx.fill(p.collar);ctx.strokeStyle=lum(u)>.6?'#222':'#fff';ctx.lineWidth=2.5;ctx.lineCap='round';ctx.stroke(p.laces)}
+
+// ---- catalog ----
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const name=k=>`${k[0].replace(/^(Nike|adidas) (Zoom )?/,'')} ${k[1]}`;
+const grid=document.getElementById('grid'),q=document.getElementById('q'),sel=document.getElementById('model'),count=document.getElementById('count');
+document.getElementById('heroShoe').innerHTML=svgShoe(KOBES.find(k=>k[1]=='Grinch'));
+sel.innerHTML+=MODELS.map(m=>`<option>${esc(m[0])}</option>`).join('');
+function render(){const t=q.value.toLowerCase().trim().split(/\s+/).filter(Boolean),m=sel.value;
+ const list=KOBES.map((k,i)=>[k,i]).filter(([k])=>(!m||k[0]==m)&&t.every(w=>(k[0]+' '+k[1]+' '+k[2]+' '+(k[6]||'')).toLowerCase().includes(w)));
+ count.textContent=`${list.length} of ${KOBES.length} shoes · ${MODELS.length} models`;
+ grid.innerHTML=list.length?list.map(([k,i])=>`<div class="card"><svg viewBox="0 0 200 100" role="img" aria-label="${esc(name(k))} color preview">${svgShoe(k)}</svg><h3>${esc(name(k))}${k[6]?`<span class="tag">${esc(k[6])}</span>`:''}</h3><div class="meta">${esc(k[0])} · ${k[2]}</div><div class="acts"><button class="try" data-i="${i}" type="button">Try on</button><a class="real" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(k[0]+' '+k[1])}">Real photos</a></div></div>`).join(''):'<p class="empty">No Kobes match that. Try "Grinch" or "Kobe 6".</p>'}
+q.addEventListener('input',render);sel.addEventListener('change',render);render();
+grid.addEventListener('click',e=>{const b=e.target.closest('.try');if(b)openTry(+b.dataset.i)});
+
+// ---- try-on ----
+const tryon=document.getElementById('tryon'),vid=document.getElementById('vid'),cv=document.getElementById('cv'),ctx=cv.getContext('2d'),hint=document.getElementById('hint'),strip=document.getElementById('strip'),tname=document.getElementById('tname');
+let cur=0,facing='environment',stream=null,pose=null,raf=0,sm={},lastSeen=0,size=1,pins=[];
+const HINT_FEET='Point at your feet and tap each foot once to lock the shoes on — or show your whole body in a mirror and they snap on by themselves.';
+document.getElementById('big').addEventListener('click',()=>size=Math.min(2.5,size*1.15));
+document.getElementById('small').addEventListener('click',()=>size=Math.max(.4,size/1.15));
+// --- feet-only tracking: tap a foot, then follow it frame to frame (block matching) ---
+const tw=160,tc=document.createElement('canvas'),tx=tc.getContext('2d',{willReadFrequently:true});let th=120,prev=null;
+function gray(){th=Math.round(tw*vid.videoHeight/vid.videoWidth)||120;tc.width=tw;tc.height=th;tx.drawImage(vid,0,0,tw,th);
+ const d=tx.getImageData(0,0,tw,th).data,g=new Uint8Array(tw*th);for(let i=0;i<g.length;i++)g[i]=(d[i*4]*3+d[i*4+1]*6+d[i*4+2])/10;return g}
+function track(g){const R=7,B=10;for(const p of pins){const px=Math.round(p.x*tw),py=Math.round(p.y*th);let best=1e12,bx=px,by=py;
+ for(let oy=-B;oy<=B;oy+=1)for(let ox=-B;ox<=B;ox+=1){let s=0;const cx=px+ox,cy=py+oy;
+  if(cx-R<0||cy-R<0||cx+R>=tw||cy+R>=th)continue;
+  for(let y=-R;y<=R;y+=2)for(let x=-R;x<=R;x+=2)s+=Math.abs(g[(cy+y)*tw+cx+x]-p.t[(y+R)*(2*R+1)+x+R]);
+  if(s<best){best=s;bx=cx;by=cy}}
+ p.x=bx/tw;p.y=by/th;for(let y=-R;y<=R;y++)for(let x=-R;x<=R;x++){const i=(y+R)*(2*R+1)+x+R,v=g[(by+y)*tw+bx+x];if(v!==undefined)p.t[i]=p.t[i]*.8+v*.2}}}
+function pin(nx,ny,g){const R=7,t=new Float32Array((2*R+1)**2),px=Math.round(nx*tw),py=Math.round(ny*th);
+ for(let y=-R;y<=R;y++)for(let x=-R;x<=R;x++)t[(y+R)*(2*R+1)+x+R]=g[Math.min(th-1,Math.max(0,py+y))*tw+Math.min(tw-1,Math.max(0,px+x))];
+ pins.push({x:nx,y:ny,t});if(pins.length>2)pins.shift()}
+cv.addEventListener('pointerdown',e=>{if(!vid.videoWidth)return;const r=cv.getBoundingClientRect();let X=(e.clientX-r.left)*devicePixelRatio,Y=(e.clientY-r.top)*devicePixelRatio;
+ if(facing=='user')X=cv.width-X;const W=cv.width,H=cv.height,vw=vid.videoWidth,vh=vid.videoHeight,s=Math.max(W/vw,H/vh);
+ pin((X-(W-vw*s)/2)/(vw*s),(Y-(H-vh*s)/2)/(vh*s),gray());hint.textContent=pins.length<2?'Now tap your other foot.':'Locked on! Tap a foot again to fix it, or try another colorway.'});
+function drawPins(m){const W=cv.width,H=cv.height,len=Math.min(W,H)*.34*size;
+ for(const p of pins){const q=m(p);ctx.save();ctx.translate(q.x,q.y);const sc=len/200;ctx.scale(sc,sc);ctx.translate(-50,-100);drawShoe(ctx,KOBES[cur],'TOP');ctx.restore()}}
+function setShoe(i){cur=i;tname.textContent=name(KOBES[i]);for(const b of strip.children)b.classList.toggle('sel',+b.dataset.i==i)}
+function fillStrip(){const k=KOBES[cur];const same=KOBES.map((x,i)=>[x,i]).filter(([x])=>x[0]==k[0]);
+ strip.innerHTML=same.map(([x,i])=>`<button type="button" data-i="${i}" aria-label="${esc(name(x))}"><svg viewBox="0 0 200 100">${svgShoe(x)}</svg></button>`).join('')}
+strip.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setShoe(+b.dataset.i)});
+async function loadPose(){if(pose)return pose;
+ const v=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
+ const fs=await v.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+ pose=await v.PoseLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',delegate:'GPU'},runningMode:'VIDEO',numPoses:1});
+ return pose}
+async function startCam(){if(stream)stream.getTracks().forEach(t=>t.stop());
+ tryon.classList.toggle('mirror',facing=='user');
+ stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:720}},audio:false});
+ vid.srcObject=stream;await vid.play()}
+async function openTry(i){cur=i;fillStrip();setShoe(i);tryon.classList.add('on');document.body.style.overflow='hidden';
+ hint.textContent='Starting camera…';
+ try{await startCam()}catch(e){hint.textContent='Camera blocked. Allow camera access for this site in your browser settings, then try again.';return}
+ hint.textContent='Loading foot tracker…';
+ try{await loadPose()}catch(e){hint.textContent='Could not load the foot tracker. Check your connection and try again.';return}
+ hint.textContent=HINT_FEET;pins=[];
+ cancelAnimationFrame(raf);loop()}
+function closeTry(){tryon.classList.remove('on');document.body.style.overflow='';cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null}
+document.getElementById('close').addEventListener('click',closeTry);
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&tryon.classList.contains('on'))closeTry()});
+document.getElementById('flip').addEventListener('click',async()=>{facing=facing=='user'?'environment':'user';pins=[];hint.textContent=HINT_FEET;try{await startCam()}catch(e){hint.textContent='Could not switch camera.'}});
+
+// map video coords -> canvas coords (object-fit: cover)
+function mapper(){const W=cv.width,H=cv.height,vw=vid.videoWidth,vh=vid.videoHeight,s=Math.max(W/vw,H/vh),ox=(W-vw*s)/2,oy=(H-vh*s)/2;return p=>({x:p.x*vw*s+ox,y:p.y*vh*s+oy,v:p.visibility??1})}
+const S=(key,p)=>{const o=sm[key];if(!o){sm[key]={...p};return sm[key]}o.x+=(p.x-o.x)*.45;o.y+=(p.y-o.y)*.45;o.v=p.v;return o};
+function foot(L,m,side){const[A,H,T]=side=='L'?[27,29,31]:[28,30,32];
+ const a=S(side+'a',m(L[A])),h=S(side+'h',m(L[H])),t=S(side+'t',m(L[T]));
+ if(Math.min(a.v,h.v,t.v)<.35)return;
+ const hip=Math.hypot(m(L[23]).x-m(L[24]).x,m(L[23]).y-m(L[24]).y);
+ const knee=m(L[side=='L'?25:26]);const shin=Math.hypot(knee.x-a.x,knee.y-a.y);
+ const len=Math.max(hip*.95,shin*.62,30)*size;
+ const dx=t.x-h.x,dy=t.y-h.y,d=Math.hypot(dx,dy);
+ ctx.save();
+ if(d>len*.5){// side view: heel -> toe
+  let ang=Math.atan2(dy,dx);const flip=dx<0;
+  ctx.translate(h.x,h.y);ctx.rotate(flip?ang+Math.PI:ang);if(flip)ctx.scale(-1,1);
+  const sc=(d*1.25*size)/185;ctx.scale(sc,sc);ctx.translate(-22,-80);drawShoe(ctx,KOBES[cur],'SIDE');
+ }else{// front view
+  const w=len*.48,sc=w/80,cx=(h.x+t.x)/2,by=Math.max(h.y,t.y)+len*.06;
+  ctx.translate(cx,by);ctx.scale(sc,sc);ctx.translate(-50,-92);drawShoe(ctx,KOBES[cur],'FRONT')}
+ ctx.restore();return true}
+function loop(){raf=requestAnimationFrame(loop);if(!pose||vid.readyState<2)return;
+ const W=cv.clientWidth*devicePixelRatio,H=cv.clientHeight*devicePixelRatio;if(cv.width!=W||cv.height!=H){cv.width=W;cv.height=H}
+ ctx.clearRect(0,0,W,H);
+ const r=pose.detectForVideo(vid,performance.now());const L=r.landmarks&&r.landmarks[0];
+ const m=mapper();let body=false;
+ if(L){const a=foot(L,m,'L'),b=foot(L,m,'R');if(a||b){body=true;lastSeen=performance.now();hint.textContent='Looking good? Tap another colorway below.'}}
+ if(!body&&pins.length){track(gray());drawPins(m)}
+ else if(!body&&performance.now()-lastSeen>1500&&!pins.length)hint.textContent=HINT_FEET}
+}
+</script>
+</body>
+</html>

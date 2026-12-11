@@ -617,8 +617,9 @@ async function startCam(){if(stream)stream.getTracks().forEach(t=>t.stop());
  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:720}},audio:false});
  vid.srcObject=stream;await vid.play()}
 async function openTry(i){cur=i;fillStrip();setShoe(i);tryon.classList.add('on');document.body.style.overflow='hidden';
+ if(!window.isSecureContext||!navigator.mediaDevices){hint.innerHTML='The camera only works on the secure link. <a href="https://'+location.host+location.pathname+'" style="color:#fdb927">Open https://'+location.host+'</a>';return}
  hint.textContent='Starting camera…';
- try{await startCam()}catch(e){hint.textContent='Camera blocked. Allow camera access for this site in your browser settings, then try again.';return}
+ try{await startCam()}catch(e){hint.textContent=(e&&e.name==='NotAllowedError')?'Camera permission was denied. Allow camera for this site in your browser settings, then tap Try on again.':'Could not start the camera ('+(e&&e.name||'error')+'). Close other apps using it and try again.';return}
  hint.textContent='Loading foot tracker…';
  try{await loadPose()}catch(e){hint.textContent='Could not load the foot tracker. Check your connection and try again.';return}
  hint.textContent=HINT_FEET;pins=[];

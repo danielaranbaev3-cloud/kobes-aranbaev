@@ -149,7 +149,7 @@ const BASE=[
  ["Nike Zoom Kobe 3","Low FC Barcelona",2026,"#1c2f80","#a50044","#edbb00","Protro"],
  ["Nike Zoom Kobe 3","Low Mamba Eterno",2026,"#121212","#fdb927","#552583","Protro"],
  ["Nike Zoom Kobe 3","Low Black",2026,"#111111","#8c8f94","#1c1c1c","Protro"],
- ["Nike Zoom Kobe 3","Low Arancia (Jalen Brunson PE)",2026,"#ff7a00","#1f3fbf","#ffffff","NEW"],
+ ["Nike Zoom Kobe 3","Low Arancia (Jalen Brunson PE)",2026,"#ff7a00","#1f3fbf","#ffffff","Protro"],
  ["Nike Zoom Kobe 3","Low Dynamic Yellow",2026,"#ffe11a","#5b2a8a","#ffffff","NEW"],
  ["Nike Zoom Kobe 4","Carpe Diem",2009,"#151515","#d12b2b","#fdb927"],
  ["Nike Zoom Kobe 4","Gold Medal",2008,"#ffffff","#d4af37","#ffffff"],
@@ -254,7 +254,7 @@ const RAW=`
 3|Low Pure Platinum|Pure Platinum/Armory Blue/Pure Platinum|2026|Protro
 3|Low Atomic Pink|Atomic Pink/Bright Crimson/Atomic Pink|2026|Protro
 3|Low WNBA All-Star|Sail/Hot Punch/Sail|2026|Protro
-3|Low Arancia (Jalen Brunson PE)|Total Orange/Blue Void/White|2026|NEW
+3|Low Arancia (Jalen Brunson PE)|Total Orange/Blue Void/White|2026|Protro
 4|Inline|White/Varsity Purple/University Gold|2008
 4|Lakers Away|Varsity Purple/University Gold/White|2009
 4|POP Finals MVP|White/Metallic Gold/Black|2009
@@ -507,6 +507,8 @@ AD|Mamba Day|Black/University Gold/Court Purple|2018
 AD|Devin Booker PE|Black/Purple/Orange|2019|PE
 AF1|Armory Blue|White/Armory Blue/White|2026
 AF1|Coals|Black/Purple Venom/Venom Green|2026|NEW
+10|Duke PE|Black/White/Game Royal|2026|NEW
+10|UConn PE|White/University Red/Navy|2026|NEW
 `;
 const MK={AD:'Nike Kobe AD',NXT:'Nike Kobe AD NXT','360':'Nike Kobe AD NXT 360',FF:'Nike Kobe AD NXT FF',AF1:'Nike Kobe Air Force 1 Low Protro'};
 for(let i=1;i<=11;i++)MK[i]=(i<8?'Nike Zoom Kobe ':'Nike Kobe ')+i;
@@ -518,7 +520,7 @@ const CMAP={black:'#121212',white:'#f7f7f7','summit white':'#f4f1ea',sail:'#efe8
  'court purple':'#552583','varsity purple':'#4b2884','club purple':'#4b2884','fierce purple':'#6a2fb5','imperial purple':'#4b1f7a',concord:'#3b2a7a','purple venom':'#7a2fb8','purple stardust':'#9b6fd6','hyper grape':'#5b2a8a','electro purple':'#7b3fe4','red plum':'#7a1f4a',eggplant:'#3e1f4a','purple dynasty':'#5a2c86',
  'venom green':'#57d63a','electric green':'#72e83a','stadium green':'#0f6e3a','lime green':'#7fd321','green apple':'#8bd332',volt:'#d6f52f','radiant emerald':'#16a36b','emerald glow':'#1fbf7a','poison green':'#59c23a','moss green':'#5a6b3a',sequoia:'#3e4a3a',fir:'#2f4a3a','forest green':'#1f4d2b','deep forest':'#1f3d2b',
  'university red':'#c8102e','varsity red':'#c8102e','bright crimson':'#ff3b3b','laser crimson':'#ff3b3b','challenge red':'#d0202f','comet red':'#d22b2b','gym red':'#a51f2b','daring red':'#e0293b','varsity crimson':'#9e1b32','crimson':'#d0202f','noble red':'#7a1f2b','sport red':'#d0202f','habanero red':'#c4342a','picante red':'#c8242b','cinnabar':'#e0412a',
- 'hyper royal':'#3a6fd8','game royal':'#1f4fbf','deep royal':'#1f3f9e','deep royal blue':'#1f3f9e','varsity royal':'#1f4fbf','midnight navy':'#1b2a4a','college navy':'#1b2a4a','blue void':'#1f2a6b','armory blue':'#3b5b8a','light armory blue':'#8fb3d6','baltic blue':'#2a5aa8','glacier blue':'#bfe3f2','chlorine blue':'#2ab4e8','blue lagoon':'#0f9b8e','hyper cobalt':'#2a4fd0','photo blue':'#3f8fe0','orion blue':'#2a5bb8','blue glow':'#5ec8ff','blue hero':'#2b6cff','storm blue':'#2a4a8a','drenched blue':'#2a6fd0',
+ 'hyper royal':'#3a6fd8','game royal':'#1f4fbf','deep royal':'#1f3f9e','deep royal blue':'#1f3f9e','varsity royal':'#1f4fbf','midnight navy':'#1b2a4a','college navy':'#1b2a4a',navy:'#1c2a52','blue void':'#1f2a6b','armory blue':'#3b5b8a','light armory blue':'#8fb3d6','baltic blue':'#2a5aa8','glacier blue':'#bfe3f2','chlorine blue':'#2ab4e8','blue lagoon':'#0f9b8e','hyper cobalt':'#2a4fd0','photo blue':'#3f8fe0','orion blue':'#2a5bb8','blue glow':'#5ec8ff','blue hero':'#2b6cff','storm blue':'#2a4a8a','drenched blue':'#2a6fd0',
  'hyper turquoise':'#2ad4c4','sport turquoise':'#1fc4c4','dark atomic teal':'#0f5a5a','mineral teal':'#3f9e9e','hyper teal':'#1fb5a5',teal:'#1f9e9e',menta:'#a8ecd0',
  'total orange':'#ff7a00','safety orange':'#ff6a13','laser orange':'#ff7b1a','team orange':'#e8641b','orange peel':'#ff8a1a','orange horizon':'#ff8c3a','atomic mango':'#ffa53a','bright mango':'#ffa53a',mango:'#ffa53a','hot lava':'#ff5a2a',sundial:'#e8b04a',
  'atomic pink':'#ff6fb1','hot punch':'#ff4fa0','pink flash':'#ff5aa8','pink foam':'#f7c6d6',pinksicle:'#ff9ec8',doll:'#f2c9d6',

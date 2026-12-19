@@ -221,7 +221,7 @@ const BASE=[
  ["Nike Kobe Mamba Fury","Lakers",2020,"#552583","#fdb927","#ffffff"],
  ["Nike Kobe Mamba Fury","Black/White",2020,"#151515","#ffffff","#151515"],
  ["Nike Kobe Air Force 1 Low Protro","Armory Blue",2026,"#ffffff","#3b5b8a","#ffffff","Protro"],
- ["Nike Kobe Air Force 1 Low Protro","Coals",2026,"#121212","#7a2fb8","#57d63a","NEW"]
+ ["Nike Kobe Air Force 1 Low Protro","Coals",2026,"#121212","#7a2fb8","#57d63a","Protro"]
 ];
 // ===== EASY ADD: one line per shoe =====  model | colorway | official Nike colors | year | tag
 // model: 1-11, AD, NXT, 360, FF, AF1. Colors are turned into shoe colors automatically.
@@ -506,9 +506,12 @@ AD|Black Silver|Black/Metallic Silver/Black|2018
 AD|Mamba Day|Black/University Gold/Court Purple|2018
 AD|Devin Booker PE|Black/Purple/Orange|2019|PE
 AF1|Armory Blue|White/Armory Blue/White|2026
-AF1|Coals|Black/Purple Venom/Venom Green|2026|NEW
-10|Duke PE|Black/White/Game Royal|2026|NEW
-10|UConn PE|White/University Red/Navy|2026|NEW
+AF1|Coals|Black/Purple Venom/Venom Green|2026|Protro
+10|Duke PE|Black/White/Game Royal|2026|Protro
+10|UConn PE|White/University Red/Navy|2026|Protro
+10|Blackout|Violet/Black/Volt|2027|NEW
+10|Elite Year of the Goat|White/Metallic Red Bronze/Laser Crimson|2027|NEW
+AF1|Dark Grey|Dark Grey/Black/Metallic Silver|2027|NEW
 `;
 const MK={AD:'Nike Kobe AD',NXT:'Nike Kobe AD NXT','360':'Nike Kobe AD NXT 360',FF:'Nike Kobe AD NXT FF',AF1:'Nike Kobe Air Force 1 Low Protro'};
 for(let i=1;i<=11;i++)MK[i]=(i<8?'Nike Zoom Kobe ':'Nike Kobe ')+i;
@@ -517,9 +520,9 @@ const CMAP={black:'#121212',white:'#f7f7f7','summit white':'#f4f1ea',sail:'#efe8
  'metallic silver':'#c3c7cc','metallic gold':'#c9a34a','metallic cool grey':'#9ea2a8','metallic platinum':'#d6d8da','metallic pewter':'#9a9690','metallic copper':'#b8733a',
  anthracite:'#2e2f33',obsidian:'#1b2140','dark obsidian':'#1b2140','off noir':'#2b2a2a','dark raisin':'#3a2a33','river rock':'#9c9488','tumbled grey':'#8e8a84',
  'university gold':'#ffb81c','varsity maize':'#ffc72c','del sol':'#ffc61a','midwest gold':'#d9a520',sulfur:'#e8f23a','tour yellow':'#ffd12e','yellow strike':'#f5e22e','speed yellow':'#ffd400',
- 'court purple':'#552583','varsity purple':'#4b2884','club purple':'#4b2884','fierce purple':'#6a2fb5','imperial purple':'#4b1f7a',concord:'#3b2a7a','purple venom':'#7a2fb8','purple stardust':'#9b6fd6','hyper grape':'#5b2a8a','electro purple':'#7b3fe4','red plum':'#7a1f4a',eggplant:'#3e1f4a','purple dynasty':'#5a2c86',
+ 'court purple':'#552583','varsity purple':'#4b2884','club purple':'#4b2884','fierce purple':'#6a2fb5','imperial purple':'#4b1f7a',concord:'#3b2a7a','purple venom':'#7a2fb8','purple stardust':'#9b6fd6','hyper grape':'#5b2a8a','electro purple':'#7b3fe4','red plum':'#7a1f4a',eggplant:'#3e1f4a','purple dynasty':'#5a2c86',violet:'#5a2a8a',
  'venom green':'#57d63a','electric green':'#72e83a','stadium green':'#0f6e3a','lime green':'#7fd321','green apple':'#8bd332',volt:'#d6f52f','radiant emerald':'#16a36b','emerald glow':'#1fbf7a','poison green':'#59c23a','moss green':'#5a6b3a',sequoia:'#3e4a3a',fir:'#2f4a3a','forest green':'#1f4d2b','deep forest':'#1f3d2b',
- 'university red':'#c8102e','varsity red':'#c8102e','bright crimson':'#ff3b3b','laser crimson':'#ff3b3b','challenge red':'#d0202f','comet red':'#d22b2b','gym red':'#a51f2b','daring red':'#e0293b','varsity crimson':'#9e1b32','crimson':'#d0202f','noble red':'#7a1f2b','sport red':'#d0202f','habanero red':'#c4342a','picante red':'#c8242b','cinnabar':'#e0412a',
+ 'university red':'#c8102e','varsity red':'#c8102e','bright crimson':'#ff3b3b','laser crimson':'#ff3b3b','challenge red':'#d0202f','comet red':'#d22b2b','gym red':'#a51f2b','daring red':'#e0293b','varsity crimson':'#9e1b32','crimson':'#d0202f','noble red':'#7a1f2b','sport red':'#d0202f','habanero red':'#c4342a','picante red':'#c8242b','cinnabar':'#e0412a','metallic red bronze':'#8a3a2a',
  'hyper royal':'#3a6fd8','game royal':'#1f4fbf','deep royal':'#1f3f9e','deep royal blue':'#1f3f9e','varsity royal':'#1f4fbf','midnight navy':'#1b2a4a','college navy':'#1b2a4a',navy:'#1c2a52','blue void':'#1f2a6b','armory blue':'#3b5b8a','light armory blue':'#8fb3d6','baltic blue':'#2a5aa8','glacier blue':'#bfe3f2','chlorine blue':'#2ab4e8','blue lagoon':'#0f9b8e','hyper cobalt':'#2a4fd0','photo blue':'#3f8fe0','orion blue':'#2a5bb8','blue glow':'#5ec8ff','blue hero':'#2b6cff','storm blue':'#2a4a8a','drenched blue':'#2a6fd0',
  'hyper turquoise':'#2ad4c4','sport turquoise':'#1fc4c4','dark atomic teal':'#0f5a5a','mineral teal':'#3f9e9e','hyper teal':'#1fb5a5',teal:'#1f9e9e',menta:'#a8ecd0',
  'total orange':'#ff7a00','safety orange':'#ff6a13','laser orange':'#ff7b1a','team orange':'#e8641b','orange peel':'#ff8a1a','orange horizon':'#ff8c3a','atomic mango':'#ffa53a','bright mango':'#ffa53a',mango:'#ffa53a','hot lava':'#ff5a2a',sundial:'#e8b04a',
